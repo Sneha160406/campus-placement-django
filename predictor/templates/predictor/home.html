@@ -1,0 +1,436 @@
+{% extends 'predictor/base.html' %}
+{% load static %}
+
+{% block title %}PlacePro — Campus Placement Prediction{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* ── HERO ── */
+    .hero {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        padding-top: 70px;
+        overflow: hidden;
+    }
+
+    .hero-left {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 6rem 4rem 6rem 5rem;
+        position: relative;
+    }
+
+    .hero-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--teal);
+        margin-bottom: 2rem;
+    }
+
+    .hero-tag::before {
+        content: '';
+        width: 32px; height: 1px;
+        background: var(--teal);
+    }
+
+    .hero-h1 {
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        font-size: clamp(3rem, 5vw, 5rem);
+        line-height: 1.0;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+        margin-bottom: 1.5rem;
+    }
+
+    .hero-h1 em {
+        font-style: normal;
+        color: var(--teal);
+        position: relative;
+    }
+
+    .hero-h1 em::after {
+        content: '';
+        position: absolute;
+        bottom: 4px; left: 0; right: 0;
+        height: 3px;
+        background: var(--gold);
+        transform: skewX(-8deg);
+    }
+
+    .hero-desc {
+        font-size: 1.05rem;
+        color: var(--muted);
+        max-width: 420px;
+        line-height: 1.75;
+        margin-bottom: 2.5rem;
+    }
+
+    .hero-actions {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .hero-stat {
+        display: flex;
+        align-items: baseline;
+        gap: 0.25rem;
+        padding-left: 2rem;
+        border-left: 1px solid var(--border);
+    }
+
+    .hero-stat-num {
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        font-size: 1.8rem;
+        color: var(--ink);
+    }
+
+    .hero-stat-label {
+        font-size: 0.75rem;
+        color: var(--muted);
+        letter-spacing: 0.05em;
+        max-width: 80px;
+        line-height: 1.3;
+    }
+
+    /* ── RIGHT PANEL ── */
+    .hero-right {
+        background: var(--ink);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 4rem;
+        overflow: hidden;
+    }
+
+    .hero-right::before {
+        content: '';
+        position: absolute;
+        top: -80px; right: -80px;
+        width: 320px; height: 320px;
+        border: 60px solid rgba(201,168,76,0.12);
+        border-radius: 50%;
+    }
+
+    .hero-right::after {
+        content: '';
+        position: absolute;
+        bottom: -60px; left: -40px;
+        width: 220px; height: 220px;
+        border: 40px solid rgba(26,107,107,0.2);
+        border-radius: 50%;
+    }
+
+    .feature-cards {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        position: relative; z-index: 1;
+        width: 100%;
+        max-width: 400px;
+    }
+
+    .feature-card {
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,255,255,0.1);
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+        animation: fadeUp 0.6s ease both;
+    }
+
+    .feature-card:nth-child(1) { animation-delay: 0.1s; }
+    .feature-card:nth-child(2) { animation-delay: 0.2s; }
+    .feature-card:nth-child(3) { animation-delay: 0.3s; }
+    .feature-card:nth-child(4) { animation-delay: 0.4s; }
+
+    .feature-card:hover {
+        background: rgba(255,255,255,0.1);
+        transform: translateY(-4px);
+    }
+
+    .feature-icon {
+        font-size: 1.6rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .feature-title {
+        font-family: 'Syne', sans-serif;
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: #fff;
+        margin-bottom: 0.4rem;
+        letter-spacing: 0.03em;
+    }
+
+    .feature-desc {
+        font-size: 0.78rem;
+        color: rgba(255,255,255,0.5);
+        line-height: 1.5;
+    }
+
+    /* ── HOW IT WORKS ── */
+    .section {
+        padding: 7rem 5rem;
+    }
+
+    .section-header {
+        text-align: center;
+        margin-bottom: 4rem;
+    }
+
+    .section-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 1rem;
+    }
+
+    .section-tag::before, .section-tag::after {
+        content: '';
+        width: 24px; height: 1px;
+        background: var(--gold);
+    }
+
+    .section-title {
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        font-size: clamp(2rem, 3vw, 2.8rem);
+        letter-spacing: -0.02em;
+        color: var(--ink);
+    }
+
+    .steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+        position: relative;
+    }
+
+    .steps::before {
+        content: '';
+        position: absolute;
+        top: 40px; left: calc(16.66% + 1rem); right: calc(16.66% + 1rem);
+        height: 1px;
+        background: linear-gradient(90deg, var(--border), var(--gold), var(--border));
+    }
+
+    .step {
+        text-align: center;
+        padding: 2.5rem 1.5rem;
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+    .step:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--gold);
+    }
+
+    .step-num {
+        width: 56px; height: 56px;
+        background: var(--ink);
+        color: var(--gold);
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        font-size: 1.2rem;
+        display: flex; align-items: center; justify-content: center;
+        margin: 0 auto 1.5rem;
+        border-radius: 50%;
+    }
+
+    .step-title {
+        font-family: 'Syne', sans-serif;
+        font-weight: 700;
+        font-size: 1rem;
+        color: var(--ink);
+        margin-bottom: 0.6rem;
+    }
+
+    .step-desc {
+        font-size: 0.88rem;
+        color: var(--muted);
+        line-height: 1.65;
+    }
+
+    /* ── CTA STRIP ── */
+    .cta-strip {
+        margin: 0 5rem 7rem;
+        background: var(--ink);
+        padding: 4rem 5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .cta-strip::before {
+        content: '';
+        position: absolute;
+        top: -40px; right: 80px;
+        width: 200px; height: 200px;
+        border: 48px solid rgba(201,168,76,0.1);
+        border-radius: 50%;
+    }
+
+    .cta-text h2 {
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        font-size: 2rem;
+        color: #fff;
+        margin-bottom: 0.5rem;
+    }
+
+    .cta-text p {
+        color: rgba(255,255,255,0.5);
+        font-size: 0.95rem;
+    }
+
+    .btn-gold {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 15px 36px;
+        background: var(--gold);
+        color: var(--ink);
+        font-family: 'Syne', sans-serif;
+        font-weight: 700;
+        font-size: 0.88rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        text-decoration: none;
+        border: none; cursor: pointer;
+        transition: all 0.3s ease;
+        flex-shrink: 0;
+        position: relative; z-index: 1;
+    }
+
+    .btn-gold:hover {
+        background: var(--gold-light);
+        transform: translateX(4px);
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-left > * {
+        animation: fadeUp 0.7s ease both;
+    }
+    .hero-tag    { animation-delay: 0.05s; }
+    .hero-h1     { animation-delay: 0.15s; }
+    .hero-desc   { animation-delay: 0.25s; }
+    .hero-actions { animation-delay: 0.35s; }
+
+    @media (max-width: 900px) {
+        .hero { grid-template-columns: 1fr; }
+        .hero-right { min-height: 50vh; }
+        .hero-left { padding: 4rem 2rem; }
+        .section { padding: 4rem 2rem; }
+        .steps { grid-template-columns: 1fr; }
+        .steps::before { display: none; }
+        .cta-strip { flex-direction: column; margin: 0 2rem 4rem; padding: 3rem 2rem; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-left">
+        <span class="hero-tag">ML-Powered Analysis</span>
+        <h1 class="hero-h1">Predict Your <em>Placement</em> Chances</h1>
+        <p class="hero-desc">
+            Enter your academic records, skills, and extracurricular profile. 
+            Our machine learning model estimates your placement probability and expected salary in seconds.
+        </p>
+        <div class="hero-actions">
+            <a href="{% url 'predict' %}" class="btn-primary"><span>Start Prediction</span></a>
+            <a href="{% url 'about' %}" class="btn-outline">Learn More</a>
+            <div class="hero-stat">
+                <span class="hero-stat-num">11</span>
+                <span class="hero-stat-label">Input features analyzed</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-right">
+        <div class="feature-cards">
+            <div class="feature-card">
+                <div class="feature-icon">🎓</div>
+                <div class="feature-title">Academic Score</div>
+                <div class="feature-desc">CGPA, 10th & 12th percentages</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💼</div>
+                <div class="feature-title">Projects</div>
+                <div class="feature-desc">Major & mini project counts</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🏆</div>
+                <div class="feature-title">Achievements</div>
+                <div class="feature-desc">Hackathons & certifications</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💬</div>
+                <div class="feature-title">Soft Skills</div>
+                <div class="feature-desc">Communication rating & more</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" style="background: var(--paper);">
+    <div class="section-header">
+        <div class="section-tag">Process</div>
+        <h2 class="section-title">How It Works</h2>
+    </div>
+    <div class="steps">
+        <div class="step">
+            <div class="step-num">01</div>
+            <div class="step-title">Enter Your Profile</div>
+            <div class="step-desc">Fill in your academic scores, project details, skills, internships, and communication rating.</div>
+        </div>
+        <div class="step">
+            <div class="step-num">02</div>
+            <div class="step-title">ML Model Analyzes</div>
+            <div class="step-desc">Our trained Random Forest model processes your inputs against patterns from thousands of student records.</div>
+        </div>
+        <div class="step">
+            <div class="step-num">03</div>
+            <div class="step-title">Get Your Results</div>
+            <div class="step-desc">Instantly see your placement probability and expected salary range based on your unique profile.</div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-strip">
+    <div class="cta-text">
+        <h2>Ready to check your chances?</h2>
+        <p>Takes less than 2 minutes — no login required.</p>
+    </div>
+    <a href="{% url 'predict' %}" class="btn-gold">Predict Now →</a>
+</div>
+{% endblock %}

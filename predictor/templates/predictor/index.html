@@ -1,0 +1,479 @@
+{% extends 'predictor/base.html' %}
+{% load static %}
+
+{% block title %}Predict — PlacePro{% endblock %}
+
+{% block extra_head %}
+<style>
+    .page-wrap {
+        min-height: 100vh;
+        padding: 110px 5rem 5rem;
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 4rem;
+        align-items: start;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+        position: sticky;
+        top: 100px;
+    }
+
+    .sidebar-tag {
+        font-size: 0.7rem;
+        font-weight: 500;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--teal);
+        margin-bottom: 1rem;
+        display: flex; align-items: center; gap: 8px;
+    }
+    .sidebar-tag::before { content: ''; width: 24px; height: 1px; background: var(--teal); }
+
+    .sidebar h1 {
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        font-size: 2.4rem;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+        margin-bottom: 1rem;
+    }
+
+    .sidebar p {
+        font-size: 0.9rem;
+        color: var(--muted);
+        line-height: 1.75;
+        margin-bottom: 2rem;
+    }
+
+    .field-guide {
+        border-top: 1px solid var(--border);
+        padding-top: 1.5rem;
+        list-style: none;
+    }
+
+    .field-guide li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.6rem 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.8rem;
+        color: var(--muted);
+    }
+
+    .field-guide li .bullet {
+        width: 6px; height: 6px;
+        background: var(--gold);
+        border-radius: 50%;
+        flex-shrink: 0;
+        margin-top: 5px;
+    }
+
+    /* ── FORM ── */
+    .form-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        padding: 3rem;
+    }
+
+    .form-section-label {
+        font-family: 'Syne', sans-serif;
+        font-weight: 700;
+        font-size: 0.75rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--teal);
+        padding: 0 0 0.75rem;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 1.5rem;
+        display: flex; align-items: center; gap: 8px;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+    }
+
+    .form-group.full { grid-column: span 2; }
+
+    label {
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink);
+    }
+
+    .label-hint {
+        font-weight: 400;
+        text-transform: none;
+        letter-spacing: 0;
+        color: var(--muted);
+        font-size: 0.72rem;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select {
+        width: 100%;
+        padding: 12px 14px;
+        background: var(--cream);
+        border: 1.5px solid var(--border);
+        color: var(--ink);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.92rem;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        -webkit-appearance: none;
+        appearance: none;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+        border-color: var(--teal);
+        box-shadow: 0 0 0 3px rgba(26,107,107,0.1);
+        background: #fff;
+    }
+
+    .select-wrap {
+        position: relative;
+    }
+
+    .select-wrap::after {
+        content: '▾';
+        position: absolute;
+        right: 14px; top: 50%;
+        transform: translateY(-50%);
+        color: var(--muted);
+        pointer-events: none;
+        font-size: 0.8rem;
+    }
+
+    /* ── SKILL PICKER ── */
+    .skill-picker {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 1rem;
+        background: var(--cream);
+        border: 1.5px solid var(--border);
+        min-height: 80px;
+        transition: border-color 0.2s;
+    }
+
+    .skill-picker:focus-within {
+        border-color: var(--teal);
+        box-shadow: 0 0 0 3px rgba(26,107,107,0.1);
+    }
+
+    .skill-tag {
+        display: inline-flex;
+        align-items: center;
+        cursor: pointer;
+        text-transform: none !important;
+        letter-spacing: 0 !important;
+    }
+
+    .skill-tag input[type="checkbox"] { display: none; }
+
+    .skill-tag span {
+        padding: 5px 12px;
+        font-size: 0.78rem;
+        font-weight: 500;
+        font-family: 'DM Sans', sans-serif;
+        background: #fff;
+        border: 1.5px solid var(--border);
+        color: var(--muted);
+        transition: all 0.18s ease;
+        user-select: none;
+        border-radius: 2px;
+    }
+
+    .skill-tag input:checked + span {
+        background: var(--teal);
+        border-color: var(--teal);
+        color: #fff;
+        transform: scale(1.05);
+        box-shadow: 0 2px 8px rgba(26,107,107,0.3);
+    }
+
+    .skill-tag span:hover {
+        border-color: var(--teal);
+        color: var(--teal);
+    }
+
+    .skill-count-row {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 0.5rem;
+        font-size: 0.78rem;
+        color: var(--muted);
+    }
+
+    .skill-rating-display {
+        font-weight: 500;
+        color: var(--teal);
+    }
+
+    .skill-rating-display strong { font-family: 'Syne', sans-serif; }
+
+    .range-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+    }
+
+    input[type="range"] {
+        -webkit-appearance: none;
+        width: 100%;
+        height: 4px;
+        background: var(--border);
+        outline: none;
+        border-radius: 2px;
+        margin: 8px 0 4px;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 18px; height: 18px;
+        border-radius: 50%;
+        background: var(--teal);
+        cursor: pointer;
+        border: 2px solid white;
+        box-shadow: 0 2px 6px rgba(26,107,107,0.4);
+    }
+
+    .range-val {
+        font-family: 'Syne', sans-serif;
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: var(--teal);
+    }
+
+    .range-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.7rem;
+        color: var(--muted);
+    }
+
+    /* toggle buttons for Yes/No */
+    .toggle-group {
+        display: flex;
+        gap: 0;
+    }
+
+    .toggle-group input[type="radio"] { display: none; }
+
+    .toggle-group label {
+        flex: 1;
+        text-align: center;
+        padding: 11px;
+        background: var(--cream);
+        border: 1.5px solid var(--border);
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+
+    .toggle-group label:first-of-type { border-right: none; }
+
+    .toggle-group input[type="radio"]:checked + label {
+        background: var(--teal);
+        color: #fff;
+        border-color: var(--teal);
+    }
+
+    .error-bar {
+        background: #fff0f0;
+        border: 1px solid #ffcccc;
+        color: #cc0000;
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.5rem;
+        font-size: 0.88rem;
+        border-radius: 2px;
+    }
+
+    .submit-row {
+        display: flex;
+        justify-content: flex-end;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 900px) {
+        .page-wrap { grid-template-columns: 1fr; padding: 100px 1.5rem 3rem; gap: 2rem; }
+        .sidebar { position: static; }
+        .form-card { padding: 2rem 1.5rem; }
+        .form-grid { grid-template-columns: 1fr; }
+        .form-group.full { grid-column: span 1; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <span class="sidebar-tag">Prediction Tool</span>
+        <h1>Student Profile Form</h1>
+        <p>Fill in your academic and extracurricular details to get an accurate placement and salary prediction.</p>
+        <ul class="field-guide">
+            <li><span class="bullet"></span><span>CGPA on 10-point scale</span></li>
+            <li><span class="bullet"></span><span>Certifications & workshops attended</span></li>
+            <li><span class="bullet"></span><span>Major and mini project counts</span></li>
+            <li><span class="bullet"></span><span>Skills rated out of 10</span></li>
+            <li><span class="bullet"></span><span>Communication on 1–5 scale</span></li>
+            <li><span class="bullet"></span><span>10th and 12th percentages</span></li>
+            <li><span class="bullet"></span><span>Active backlogs at time of applying</span></li>
+        </ul>
+    </aside>
+
+    <!-- FORM -->
+    <div class="form-card">
+        {% if error %}
+        <div class="error-bar">⚠ {{ error }}</div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'result' %}">
+            {% csrf_token %}
+
+            <!-- ACADEMIC -->
+            <div class="form-section-label">📚 Academic Details</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>CGPA <span class="label-hint">(out of 10)</span></label>
+                    <input type="number" name="cgpa" min="0" max="10" step="0.01" placeholder="e.g. 8.5" required>
+                </div>
+                <div class="form-group">
+                    <label>12th Percentage <span class="label-hint">(%)</span></label>
+                    <input type="number" name="twelfth" min="0" max="100" step="0.1" placeholder="e.g. 82" required>
+                </div>
+                <div class="form-group">
+                    <label>10th Percentage <span class="label-hint">(%)</span></label>
+                    <input type="number" name="tenth" min="0" max="100" step="0.1" placeholder="e.g. 79" required>
+                </div>
+                <div class="form-group">
+                    <label>Active Backlogs</label>
+                    <input type="number" name="backlogs" min="0" max="20" placeholder="0" required>
+                </div>
+            </div>
+
+            <!-- PROJECTS & CERTIFICATIONS -->
+            <div class="form-section-label">🛠 Projects & Certifications</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Major Projects</label>
+                    <input type="number" name="major_projects" min="0" max="20" placeholder="e.g. 2" required>
+                </div>
+                <div class="form-group">
+                    <label>Mini Projects</label>
+                    <input type="number" name="mini_projects" min="0" max="30" placeholder="e.g. 3" required>
+                </div>
+                <div class="form-group full">
+                    <label>Workshops / Certifications</label>
+                    <input type="number" name="workshops" min="0" max="30" placeholder="e.g. 2" required>
+                </div>
+            </div>
+
+            <!-- SKILLS -->
+            <div class="form-section-label">⚡ Skills & Communication</div>
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label>Technical Skills <span class="label-hint">(select all you know — more = higher rating)</span></label>
+                    <div class="skill-picker" id="skillPicker">
+                        {% for skill in skills_list %}
+                        <label class="skill-tag">
+                            <input type="checkbox" name="skills" value="{{ skill }}">
+                            <span>{{ skill }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <div class="skill-count-row">
+                        <span>Selected: <strong id="skillCount">0</strong> / 10+ skills</span>
+                        <span class="skill-rating-display">Rating: <strong id="skillRating">1</strong> / 10</span>
+                    </div>
+                </div>
+                <div class="form-group full">
+                    <div class="range-group">
+                        <label>Communication Rating <span class="label-hint">(1.0–5.0)</span></label>
+                        <input type="range" name="communication" id="comm_range" min="1" max="5" step="0.1" value="3"
+                               oninput="document.getElementById('comm_val').textContent=parseFloat(this.value).toFixed(1)">
+                        <div class="range-labels">
+                            <span>1.0</span>
+                            <span class="range-val" id="comm_val">3.0</span>
+                            <span>5.0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EXPERIENCE -->
+            <div class="form-section-label">🏅 Experience & Achievements</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Internship Experience?</label>
+                    <div class="toggle-group">
+                        <input type="radio" name="internship" id="intern_no" value="No" checked>
+                        <label for="intern_no">No</label>
+                        <input type="radio" name="internship" id="intern_yes" value="Yes">
+                        <label for="intern_yes">Yes</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Participated in Hackathon?</label>
+                    <div class="toggle-group">
+                        <input type="radio" name="hackathon" id="hack_no" value="No" checked>
+                        <label for="hack_no">No</label>
+                        <input type="radio" name="hackathon" id="hack_yes" value="Yes">
+                        <label for="hack_yes">Yes</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="submit-row">
+                <button type="submit" class="btn-primary"><span>Predict My Chances →</span></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Skill tag counter → live rating update
+    const checkboxes = document.querySelectorAll('input[name="skills"]');
+    const countEl    = document.getElementById('skillCount');
+    const ratingEl   = document.getElementById('skillRating');
+
+    function updateSkillCount() {
+        const count  = document.querySelectorAll('input[name="skills"]:checked').length;
+        const rating = Math.min(Math.max(count, 1), 10);
+        countEl.textContent  = count;
+        ratingEl.textContent = rating;
+    }
+
+    checkboxes.forEach(cb => cb.addEventListener('change', updateSkillCount));
+
+    // Form validation — at least 1 skill required
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const checked = document.querySelectorAll('input[name="skills"]:checked').length;
+        if (checked === 0) {
+            e.preventDefault();
+            alert('Please select at least one skill.');
+        }
+    });
+</script>
+{% endblock %}

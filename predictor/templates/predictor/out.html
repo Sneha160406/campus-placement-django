@@ -1,0 +1,343 @@
+{% extends 'predictor/base.html' %}
+{% load static %}
+
+{% block title %}Results — PlacePro{% endblock %}
+
+{% block extra_head %}
+<style>
+    .results-wrap {
+        min-height: 100vh;
+        padding: 110px 5rem 5rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        align-items: start;
+    }
+
+    /* ── VERDICT CARD ── */
+    .verdict-card {
+        grid-column: span 2;
+        background: var(--ink);
+        padding: 4rem 5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 3rem;
+        position: relative;
+        overflow: hidden;
+        animation: fadeUp 0.5s ease both;
+    }
+
+    .verdict-card::before {
+        content: '';
+        position: absolute;
+        top: -60px; right: -60px;
+        width: 260px; height: 260px;
+        border: 56px solid {% if is_placed %}rgba(42,157,157,0.15){% else %}rgba(201,168,76,0.1){% endif %};
+        border-radius: 50%;
+    }
+
+    .verdict-label {
+        font-size: 0.7rem;
+        font-weight: 500;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.5);
+        margin-bottom: 0.75rem;
+    }
+
+    .verdict-status {
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        font-size: clamp(2.5rem, 5vw, 4rem);
+        letter-spacing: -0.02em;
+        color: {% if is_placed %}#4ecca3{% else %}#e8c96a{% endif %};
+        line-height: 1;
+        margin-bottom: 0.5rem;
+    }
+
+    .verdict-sub {
+        color: rgba(255,255,255,0.5);
+        font-size: 0.92rem;
+    }
+
+    .prob-ring {
+        position: relative;
+        width: 140px; height: 140px;
+        flex-shrink: 0;
+    }
+
+    .prob-ring svg {
+        transform: rotate(-90deg);
+        width: 140px; height: 140px;
+    }
+
+    .prob-ring .ring-bg {
+        fill: none;
+        stroke: rgba(255,255,255,0.1);
+        stroke-width: 8;
+    }
+
+    .prob-ring .ring-fill {
+        fill: none;
+        stroke: {% if is_placed %}#4ecca3{% else %}#e8c96a{% endif %};
+        stroke-width: 8;
+        stroke-linecap: round;
+        stroke-dasharray: 339.3;
+        stroke-dashoffset: {{ 339.3|floatformat:1 }};
+        transition: stroke-dashoffset 1.5s ease;
+    }
+
+    .prob-center {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .prob-num {
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        font-size: 2rem;
+        color: #fff;
+        line-height: 1;
+    }
+
+    .prob-label {
+        font-size: 0.68rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.4);
+    }
+
+    /* ── SALARY CARD ── */
+    .salary-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        padding: 2.5rem;
+        position: relative;
+        animation: fadeUp 0.5s ease 0.1s both;
+        overflow: hidden;
+    }
+
+    .salary-card::after {
+        content: '₹';
+        position: absolute;
+        right: -10px; bottom: -20px;
+        font-family: 'Syne', sans-serif;
+        font-size: 8rem;
+        font-weight: 800;
+        color: rgba(10,10,18,0.04);
+        line-height: 1;
+    }
+
+    .card-tag {
+        font-size: 0.7rem;
+        font-weight: 500;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--teal);
+        margin-bottom: 1rem;
+        display: flex; align-items: center; gap: 8px;
+    }
+    .card-tag::before { content: ''; width: 20px; height: 1px; background: var(--teal); }
+
+    .salary-value {
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        font-size: 1.8rem;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+        margin-bottom: 0.4rem;
+    }
+
+    .salary-note {
+        font-size: 0.82rem;
+        color: var(--muted);
+    }
+
+    /* ── PROFILE SUMMARY ── */
+    .profile-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        padding: 2.5rem;
+        animation: fadeUp 0.5s ease 0.2s both;
+    }
+
+    .profile-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0;
+        margin-top: 1.25rem;
+    }
+
+    .profile-item {
+        padding: 0.85rem 0;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .profile-item:nth-child(odd) { padding-right: 1.5rem; border-right: 1px solid var(--border); }
+    .profile-item:nth-child(even) { padding-left: 1.5rem; }
+
+    .profile-key {
+        font-size: 0.7rem;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+
+    .profile-val {
+        font-family: 'Syne', sans-serif;
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: var(--ink);
+    }
+
+    /* ── ACTIONS ── */
+    .actions-row {
+        grid-column: span 2;
+        display: flex;
+        gap: 1rem;
+        animation: fadeUp 0.5s ease 0.3s both;
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 900px) {
+        .results-wrap { grid-template-columns: 1fr; padding: 100px 1.5rem 3rem; }
+        .verdict-card { grid-column: 1; flex-direction: column; padding: 3rem 2rem; }
+        .actions-row { grid-column: 1; flex-direction: column; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="results-wrap">
+
+    <!-- VERDICT -->
+    <div class="verdict-card">
+        <div>
+            <div class="verdict-label">Prediction Result</div>
+            <div class="verdict-status">{{ placement_result }}</div>
+            <div class="verdict-sub">Based on your academic and extracurricular profile</div>
+        </div>
+        <div class="prob-ring">
+            <svg viewBox="0 0 120 120">
+                <circle class="ring-bg" cx="60" cy="60" r="54"/>
+                <circle class="ring-fill" cx="60" cy="60" r="54"
+                    id="probCircle"
+                    stroke-dashoffset="339.3"/>
+            </svg>
+            <div class="prob-center">
+                <div class="prob-num" id="probNum">0%</div>
+                <div class="prob-label">Confidence</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SALARY -->
+    <div class="salary-card">
+        <div class="card-tag">Salary Estimate</div>
+        <div class="salary-value">{{ salary_result }}</div>
+        <div class="salary-note">
+            {% if is_placed %}
+            Estimated annual package based on your profile.
+            {% else %}
+            Improve your profile to unlock salary predictions.
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- PROFILE SUMMARY -->
+    <div class="profile-card">
+        <div class="card-tag">Your Input Summary</div>
+        <div class="profile-grid">
+            <div class="profile-item">
+                <span class="profile-key">CGPA</span>
+                <span class="profile-val">{{ cgpa }}</span>
+            </div>
+            <div class="profile-item">
+                <span class="profile-key">10th %</span>
+                <span class="profile-val">{{ tenth }}%</span>
+            </div>
+            <div class="profile-item">
+                <span class="profile-key">12th %</span>
+                <span class="profile-val">{{ twelfth }}%</span>
+            </div>
+            <div class="profile-item">
+                <span class="profile-key">Backlogs</span>
+                <span class="profile-val">{{ backlogs }}</span>
+            </div>
+            <div class="profile-item">
+                <span class="profile-key">Major Projects</span>
+                <span class="profile-val">{{ major_projects }}</span>
+            </div>
+            <div class="profile-item">
+                <span class="profile-key">Mini Projects</span>
+                <span class="profile-val">{{ mini_projects }}</span>
+            </div>
+            <div class="profile-item">
+                <span class="profile-key">Workshops</span>
+                <span class="profile-val">{{ workshops }}</span>
+            </div>
+            <div class="profile-item">
+                <span class="profile-key">Skills Rating</span>
+                <span class="profile-val">{{ skills_rating }} / 10</span>
+            </div>
+            <div class="profile-item">
+                <span class="profile-key">Technologies</span>
+                <span class="profile-val" style="font-size:0.78rem;font-family:'DM Sans',sans-serif;font-weight:500;">{{ selected_skills }}</span>
+            </div>
+            <div class="profile-item">
+                <span class="profile-key">Communication</span>
+                <span class="profile-val">{{ communication }} / 5</span>
+            </div>
+            <div class="profile-item">
+                <span class="profile-key">Internship</span>
+                <span class="profile-val">{{ internship }}</span>
+            </div>
+            <div class="profile-item">
+                <span class="profile-key">Hackathon</span>
+                <span class="profile-val">{{ hackathon }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="actions-row">
+        <a href="{% url 'predict' %}" class="btn-primary"><span>← Try Again</span></a>
+        <a href="{% url 'home' %}" class="btn-outline">Home</a>
+    </div>
+</div>
+
+<script>
+    // Animate the ring on load
+    const prob = {{ placement_prob }};
+    const circumference = 339.3;
+    const offset = circumference - (prob / 100) * circumference;
+    const circle = document.getElementById('probCircle');
+    const numEl = document.getElementById('probNum');
+
+    setTimeout(() => {
+        circle.style.strokeDashoffset = offset;
+        // Count up
+        let current = 0;
+        const step = prob / 60;
+        const timer = setInterval(() => {
+            current = Math.min(current + step, prob);
+            numEl.textContent = Math.round(current) + '%';
+            if (current >= prob) clearInterval(timer);
+        }, 16);
+    }, 300);
+</script>
+{% endblock %}

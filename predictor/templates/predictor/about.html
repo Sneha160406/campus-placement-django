@@ -1,0 +1,245 @@
+{% extends 'predictor/base.html' %}
+{% load static %}
+
+{% block title %}About — PlacePro{% endblock %}
+
+{% block extra_head %}
+<style>
+    .about-wrap {
+        padding: 110px 5rem 5rem;
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .page-header {
+        margin-bottom: 4rem;
+        padding-bottom: 3rem;
+        border-bottom: 1px solid var(--border);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4rem;
+        align-items: center;
+    }
+
+    .page-tag {
+        font-size: 0.7rem;
+        font-weight: 500;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--teal);
+        margin-bottom: 1rem;
+        display: flex; align-items: center; gap: 8px;
+    }
+    .page-tag::before { content: ''; width: 24px; height: 1px; background: var(--teal); }
+
+    .page-header h1 {
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        font-size: clamp(2.5rem, 4vw, 3.5rem);
+        letter-spacing: -0.02em;
+        line-height: 1.05;
+        color: var(--ink);
+    }
+
+    .page-header p {
+        font-size: 1rem;
+        color: var(--muted);
+        line-height: 1.8;
+    }
+
+    /* FEATURES */
+    .about-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 4rem;
+    }
+
+    .about-tile {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        padding: 2rem;
+        transition: all 0.3s ease;
+        animation: fadeUp 0.5s ease both;
+    }
+    .about-tile:nth-child(1) { animation-delay: 0.05s; }
+    .about-tile:nth-child(2) { animation-delay: 0.1s; }
+    .about-tile:nth-child(3) { animation-delay: 0.15s; }
+    .about-tile:nth-child(4) { animation-delay: 0.2s; }
+
+    .about-tile:hover {
+        transform: translateY(-6px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--teal);
+    }
+
+    .tile-icon {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+    }
+
+    .tile-title {
+        font-family: 'Syne', sans-serif;
+        font-weight: 700;
+        font-size: 1rem;
+        color: var(--ink);
+        margin-bottom: 0.5rem;
+    }
+
+    .tile-desc {
+        font-size: 0.88rem;
+        color: var(--muted);
+        line-height: 1.7;
+    }
+
+    /* FEATURES TABLE */
+    .features-list {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        overflow: hidden;
+        margin-bottom: 4rem;
+    }
+
+    .features-list h2 {
+        font-family: 'Syne', sans-serif;
+        font-weight: 700;
+        font-size: 1rem;
+        padding: 1.25rem 2rem;
+        background: var(--ink);
+        color: var(--gold);
+        letter-spacing: 0.05em;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th {
+        text-align: left;
+        padding: 0.9rem 2rem;
+        font-size: 0.72rem;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        background: var(--paper);
+        border-bottom: 1px solid var(--border);
+    }
+
+    td {
+        padding: 0.85rem 2rem;
+        font-size: 0.88rem;
+        color: var(--ink);
+        border-bottom: 1px solid var(--border);
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--cream); }
+
+    td:last-child { color: var(--muted); font-size: 0.82rem; }
+
+    /* DISCLAIMER */
+    .disclaimer {
+        background: #fffbf0;
+        border: 1px solid rgba(201,168,76,0.3);
+        border-left: 3px solid var(--gold);
+        padding: 1.5rem 2rem;
+        font-size: 0.88rem;
+        color: var(--muted);
+        line-height: 1.7;
+        margin-bottom: 3rem;
+    }
+
+    .disclaimer strong { color: var(--ink); }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 900px) {
+        .about-wrap { padding: 100px 1.5rem 3rem; }
+        .page-header { grid-template-columns: 1fr; gap: 1.5rem; }
+        .about-grid { grid-template-columns: 1fr; }
+        th, td { padding: 0.75rem 1rem; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="about-wrap">
+
+    <div class="page-header">
+        <div>
+            <div class="page-tag">About This Tool</div>
+            <h1>How PlacePro Works</h1>
+        </div>
+        <p>
+            PlacePro is a machine learning–powered placement prediction system designed for engineering and management students.
+            It analyzes 11 key academic and extracurricular features to estimate your chances of securing campus placement
+            and your expected salary package.
+        </p>
+    </div>
+
+    <!-- TILES -->
+    <div class="about-grid">
+        <div class="about-tile">
+            <div class="tile-icon">🤖</div>
+            <div class="tile-title">Random Forest Classifier</div>
+            <div class="tile-desc">The placement model uses a Random Forest ensemble trained on real student records to classify Placed vs. Not Placed with high accuracy.</div>
+        </div>
+        <div class="about-tile">
+            <div class="tile-icon">💰</div>
+            <div class="tile-title">Salary Regression Model</div>
+            <div class="tile-desc">A separate regression model predicts expected annual CTC for students who are predicted to be placed, based on the same feature set.</div>
+        </div>
+        <div class="about-tile">
+            <div class="tile-icon">📊</div>
+            <div class="tile-title">11 Input Features</div>
+            <div class="tile-desc">CGPA, 10th %, 12th %, major projects, mini projects, workshops, skills rating, communication score, internship, hackathon, and backlogs.</div>
+        </div>
+        <div class="about-tile">
+            <div class="tile-icon">⚡</div>
+            <div class="tile-title">Instant Results</div>
+            <div class="tile-desc">Predictions are served in milliseconds using pre-trained pickle models — no waiting, no external API calls, fully on-server computation.</div>
+        </div>
+    </div>
+
+    <!-- FEATURE TABLE -->
+    <div class="features-list">
+        <h2>Input Features Reference</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Feature</th>
+                    <th>Type</th>
+                    <th>Range</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>CGPA</td><td>Numeric</td><td>0 – 10</td><td>Cumulative Grade Point Average</td></tr>
+                <tr><td>10th Percentage</td><td>Numeric</td><td>0 – 100</td><td>Secondary school marks</td></tr>
+                <tr><td>12th Percentage</td><td>Numeric</td><td>0 – 100</td><td>Higher secondary marks</td></tr>
+                <tr><td>Major Projects</td><td>Integer</td><td>0+</td><td>Number of significant projects completed</td></tr>
+                <tr><td>Mini Projects</td><td>Integer</td><td>0+</td><td>Smaller course or personal projects</td></tr>
+                <tr><td>Workshops / Certs</td><td>Integer</td><td>0+</td><td>Certifications and workshops attended</td></tr>
+                <tr><td>Skills Rating</td><td>Integer</td><td>1 – 10</td><td>Self-assessed technical skill level</td></tr>
+                <tr><td>Communication</td><td>Float</td><td>1.0 – 5.0</td><td>Communication and soft skills rating</td></tr>
+                <tr><td>Internship</td><td>Binary</td><td>Yes / No</td><td>Whether internship experience was gained</td></tr>
+                <tr><td>Hackathon</td><td>Binary</td><td>Yes / No</td><td>Participation in hackathons</td></tr>
+                <tr><td>Backlogs</td><td>Integer</td><td>0+</td><td>Number of active academic backlogs</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="disclaimer">
+        <strong>Disclaimer:</strong> This tool is intended for educational and informational purposes only.
+        Placement outcomes depend on many factors including market conditions, company requirements, and interview performance,
+        which this model does not capture. Predictions should not be treated as guaranteed outcomes.
+    </div>
+
+    <a href="{% url 'predict' %}" class="btn-primary"><span>Try the Prediction Tool →</span></a>
+</div>
+{% endblock %}
